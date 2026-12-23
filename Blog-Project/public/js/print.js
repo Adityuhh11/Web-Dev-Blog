@@ -1,6 +1,7 @@
 // Draws a picture as a two-ink dithered print on <canvas id="print">, with a thin coloured rim where ink meets paper.
 // Same press as the portfolio's `still` branch. A print is { src, ink, paper, edge, focus: [x, y], grey, living }:
 //   focus  the point kept in view when the screen crops the picture (0 to 1)
+//   zoom   1 fills the space, more comes closer
 //   grey   how much of the tone survives as grain (0 = hard black and white, 1 = all of it)
 //   low, high  the tones that become black and white, for pictures that come in flat or dark
 //   living the picture's green channel is a map of water: it moves, and prints in the edge colour
@@ -83,8 +84,8 @@ function load(p) {
 // on a wide screen upright pictures stand to the right; on an essay (data-aside) every picture does, so the title has clean paper
 function place(p) {
   const aside = view.card || (('aside' in cv.dataset || p.w / p.h < 1.6) && view.w / view.h > 1.35), left = aside ? view.w * .42 : 0, W = view.w - left;
-  const s = Math.max(W / p.w, view.h / p.h), w = p.w * s, h = p.h * s, [fx, fy] = p.focus || [.5, .5];
-  return { left, w, h, x: left + Math.min(0, Math.max(W - w, W * .5 - fx * w)), y: Math.min(0, Math.max(view.h - h, view.h * .5 - fy * h)) };
+  const s = Math.max(W / p.w, view.h / p.h) * (p.zoom || 1), w = p.w * s, h = p.h * s, [fx, fy] = p.focus || [.5, .5];
+  return { left, W, H: view.h, w, h, x: left + Math.min(0, Math.max(W - w, W * .5 - fx * w)), y: Math.min(0, Math.max(view.h - h, view.h * .5 - fy * h)) };
 }
 
 function setup() {
