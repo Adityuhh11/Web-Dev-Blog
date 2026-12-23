@@ -18,37 +18,44 @@
         </header>
         <main>
             <header class="opening">
-                <canvas id="print" data-aside aria-hidden="true"></canvas>
+                <canvas id="print" data-aside tabindex="-1" role="img" aria-label="The print. Drag it, or use the arrow keys, to move the picture."></canvas>
                 <div>
                     <textarea class="title" name="title" rows="1" placeholder="Title" aria-label="Title"><%= blog ? blog.title : '' %></textarea>
                     <textarea class="about" name="description" rows="2" placeholder="What is it about? One or two sentences, for emails and shared links." aria-label="Description"><%= blog ? blog.description : '' %></textarea>
+                    <label class="link"><span>/post/</span><input type="text" name="slug" value="<%= blog && blog.slug || '' %>" placeholder="link, made from the title" aria-label="Link" spellcheck="false" autocapitalize="none"></label>
+                    <button type="button" class="quiet" id="edit-print">Add a print</button>
                 </div>
             </header>
-            <div class="bench">
-                <div class="text"><div id="content"><%- blog ? blog.content : '' %></div></div>
-                <aside>
-                    <h2>Print</h2>
-                    <label class="button">Choose a picture <input class="hidden" type="file" id="file" accept="image/*"></label>
-                    <div id="controls" hidden>
-                        <div class="sets" role="group" aria-label="Colour sets"></div>
-                        <div class="three">
-                            <label>Ink <input type="color" data-print="ink"></label>
-                            <label>Paper <input type="color" data-print="paper"></label>
-                            <label>Rim <input type="color" data-print="edge"></label>
-                        </div>
-                        <p id="contrast" role="status"></p>
-                        <label>Light <input type="range" id="light" min="0" max="1" step=".01"></label>
-                        <label>Contrast <input type="range" id="strength" min="0" max="1" step=".01"></label>
-                        <label>Grain <input type="range" data-print="grey" min="0" max="1" step=".01"></label>
-                        <label>Across <input type="range" id="fx" min="0" max="1" step=".01"></label>
-                        <label>Up and down <input type="range" id="fy" min="0" max="1" step=".01"></label>
-                        <label>Credit <input type="text" data-print="credit" maxlength="300" placeholder="Print after..."></label>
-                        <button type="button" class="small" id="remove">Remove the print</button>
-                    </div>
-                    <label>Link <input type="text" name="slug" value="<%= blog && blog.slug || '' %>" placeholder="made from the title" spellcheck="false" autocapitalize="none"></label>
-                </aside>
-            </div>
+            <div class="text"><div id="content"><%- blog ? blog.content : '' %></div></div>
         </main>
+        <section class="tray" id="tray" aria-label="Print settings" hidden>
+            <div>
+                <h2>Colours</h2>
+                <div class="looks" role="group" aria-label="Colour sets"></div>
+            </div>
+            <div class="mix">
+                <h2>Mix your own</h2>
+                <div class="switch" role="group" aria-label="Paper">
+                    <button type="button" data-dark="">Light</button><button type="button" data-dark="1">Dark</button>
+                </div>
+                <label>Accent <input type="range" class="hues" id="rim" min="0" max="360"></label>
+                <label>Paper tint <input type="range" class="hues soft" id="tint" min="0" max="360"></label>
+            </div>
+            <div>
+                <h2>Picture</h2>
+                <label>Brightness <input type="range" id="light" min="0" max="1" step=".01"></label>
+                <label>Contrast <input type="range" id="strength" min="0" max="1" step=".01"></label>
+                <label>Grain <input type="range" id="grey" min="0" max="1" step=".01"></label>
+                <label>Zoom <input type="range" id="zoom" min="1" max="3" step=".01"></label>
+            </div>
+            <div class="last">
+                <label class="quiet button">Change picture <input class="hidden" type="file" id="file" accept="image/*"></label>
+                <button type="button" class="quiet" id="reset">Reset</button>
+                <button type="button" class="quiet" id="remove">Remove</button>
+                <input type="text" id="credit" maxlength="300" placeholder="Credit: print after..." aria-label="Credit">
+                <button type="button" id="done">Done</button>
+            </div>
+        </section>
     </form>
     <%- include('partials/quill.partial.ejs') %>
 </body>

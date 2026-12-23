@@ -8,7 +8,7 @@ test("a print is cleaned, and absent is not the same as removed", () => {
     assert.equal(parsePrint(undefined), undefined);
     assert.equal(parsePrint(""), null);
     const p = parsePrint(JSON.stringify({ ...ok, grey: 9, focus: ["x"], low: 0.8, high: 0.1, evil: 1 }));
-    assert.deepEqual([p.grey, p.focus, p.evil, p.high > p.low], [1, [0.5, 0.5], undefined, true]);
+    assert.deepEqual([p.grey, p.focus, p.evil, p.high > p.low, p.zoom], [1, [0.5, 0.5], undefined, true, 1]);
 });
 test("a print cannot smuggle in other addresses or css", () => {
     for (const bad of [{ src: "https://x.y/a.webp" }, { src: "/prints/../../.env" }, { ink: "red;background:url(x)" }])

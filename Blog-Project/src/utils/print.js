@@ -19,6 +19,7 @@ export const parsePrint = (raw) => {
     return {
         src: p.src, ink: p.ink, paper: p.paper, edge: p.edge,
         focus: [between(p.focus?.[0], 0, 1, 0.5), between(p.focus?.[1], 0, 1, 0.5)],
+        zoom: between(p.zoom, 1, 3, 1),
         grey: between(p.grey, 0, 1, 0.5),
         low, high: Math.max(low + 0.05, between(p.high, 0, 1, 1)),
         credit: String(p.credit || "").trim().slice(0, 300),
