@@ -1,0 +1,119 @@
+@font-face{font-family:"Marcellus";src:url(/fonts/marcellus.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Literata";src:url(/fonts/literata.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:"Literata";src:url(/fonts/literata-italic.woff2) format("woff2");font-weight:400 600;font-style:italic;font-display:swap}
+/* each print brings its own three colours; these are the whale's */
+@property --ink{syntax:"<color>";inherits:true;initial-value:#0d0c12}
+@property --paper{syntax:"<color>";inherits:true;initial-value:#f6f1e4}
+@property --edge{syntax:"<color>";inherits:true;initial-value:#1f3fd0}
+:root{--display:"Marcellus",serif;--text:"Literata",Georgia,serif;--pad:clamp(1.1rem,3vw,2.75rem);--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+html{font-size:clamp(16px,13px + .3vw,21px);scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:400 1.0625rem/1.65 var(--text);-webkit-font-smoothing:antialiased;transition:--ink .5s .25s,--paper .5s .25s,--edge .5s .25s}
+::selection{background:var(--ink);color:var(--paper)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--edge);outline-offset:4px}
+.hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1,h2,.name{font-family:var(--display);font-weight:400;text-wrap:balance}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.8rem var(--pad)}
+.top a{text-decoration:none;padding:.35rem 0}
+.top a:hover{color:var(--edge)}
+.top .name{font-size:1.2rem}
+.top nav{display:flex;gap:1.5rem;font-size:.95rem}
+.home .name{opacity:0;transition:opacity .4s}          /* the print carries the name until another print takes its place */
+.home.away .name,.home .name:focus-visible{opacity:1}
+
+#print{display:block;width:100%;height:100%;image-rendering:pixelated;visibility:hidden}
+#print.drawn{visibility:visible;animation:arrive .5s}
+@keyframes arrive{from{opacity:0}}
+
+/* home */
+.plate{position:relative;height:64svh;min-height:20rem}
+.plate h1{position:absolute;left:var(--x,var(--pad));top:var(--y,40%);font-size:calc(var(--w,12rem)/3.25);line-height:.98;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.away .plate h1{opacity:0}
+.home main{padding:0 var(--pad) 3rem}
+.essays{list-style:none;padding:0;columns:2;column-gap:clamp(2rem,6vw,6rem)}
+.essays li{break-inside:avoid}
+.essays a{display:flex;justify-content:space-between;align-items:baseline;gap:1.5rem;padding:.55rem 0;text-decoration:none;font:400 1.35rem/1.3 var(--display)}
+.essays a:focus-visible{outline-offset:-2px}
+.essays a:hover{color:var(--edge)}
+.essays time{font:400 .9rem/1.3 var(--text);white-space:nowrap}
+
+/* an essay */
+.essay{--left:max(var(--pad),11vw)}
+.opening{position:relative;min-height:calc(86svh - 3.5rem);display:flex;align-items:center;padding:2rem var(--pad) 16svh var(--left)}
+.opening canvas{position:absolute;inset:0}
+.opening>div{position:relative;width:min(100%,31vw);min-width:20rem}
+.opening h1{font-size:clamp(2.2rem,3.9vw,4.4rem);line-height:1.06}
+.when{margin-top:1.2rem;font-size:.95rem}
+.plain .opening{min-height:0;padding-block:12svh 4rem}
+.plain .opening>div{width:min(100%,44rem)}
+.text,.credit,.essay .subscribe{margin-left:var(--left);margin-right:var(--pad);max-width:36rem}
+.text{font-size:1.125rem;overflow-wrap:break-word}
+.text>*+*{margin-top:1.15em}
+.text p:has(>br:only-child){display:none}
+.text h1,.text h2,.text h3{font-size:1.7rem;line-height:1.2;margin-top:1.8em}
+.text blockquote{padding:0;margin-inline:0;font:400 1.55rem/1.35 var(--display)}
+.text a{text-decoration-color:var(--edge);text-underline-offset:.2em}
+.text img{max-width:100%;height:auto}
+.credit{margin-top:3rem;font-size:.9rem;font-style:italic}
+
+.subscribe{margin-top:3.5rem}
+.home .subscribe{max-width:36rem}
+.subscribe h2{font-size:1.6rem;line-height:1.2}
+.subscribe form{display:flex;gap:1rem;margin-top:.9rem}
+.subscribe input{flex:1;min-width:0;padding:.55rem 0;border:0;border-bottom:1px solid;border-radius:0;background:none;color:inherit;font:inherit}
+.subscribe input::placeholder{color:inherit;opacity:.65}
+.subscribe button{padding:.55rem 1.2rem;border:0;background:var(--ink);color:var(--paper);font:inherit;cursor:pointer}
+.subscribe button:hover{background:var(--edge)}
+.subscribe [role=status]{min-height:1.65em;margin-top:.5rem}
+.essay main{padding-bottom:6rem}
+
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  .essays{columns:1}
+  .plate{height:52svh}
+  .opening{display:block;min-height:0;padding:0}
+  .opening #print{position:static;height:54svh}
+  .opening>div{width:auto;min-width:0;padding:.5rem var(--pad) 2.2rem}
+  .essay{--left:var(--pad)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+
+/* what the editor's alignment, lists and indents turn into */
+.ql-align-center{text-align:center}.ql-align-right{text-align:right}.ql-align-justify{text-align:justify}
+.ql-indent-1{margin-left:2em}.ql-indent-2{margin-left:4em}.ql-indent-3{margin-left:6em}
+.text ul,.text ol{padding-left:1.4em}
+
+button,.button{display:inline-block;padding:.5rem 1.15rem;border:0;border-radius:0;background:var(--ink);color:var(--paper);font:inherit;line-height:1.4;text-decoration:none;cursor:pointer}
+button:hover,.button:hover{background:var(--edge)}
+button:disabled{opacity:.5;cursor:default}
+button.quiet,button.small{background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em}
+button.small{padding:.35rem 0;font-size:.95rem}
+button.quiet:hover,button.small:hover{color:var(--edge)}
+.edit{position:absolute;z-index:1;right:var(--pad);top:.6rem;padding:.2rem .8rem;background:var(--paper)}
+.fields,.contact{margin-left:var(--left);margin-right:var(--pad);max-width:24rem}
+.contact{margin-top:3.5rem}.contact h2{font-size:1.6rem;line-height:1.2}.contact p{margin-top:.6rem}.contact a{margin-right:1.2rem}
+label input[type=text],label input[type=password]{display:block;width:100%;padding:.45rem 0;border:0;border-bottom:1px solid;border-radius:0;background:none;color:inherit;font:inherit}
+.fields label{display:block;margin-bottom:1.4rem}
+.fields [role=alert]{margin-bottom:1.4rem;color:var(--edge)}
+
+/* the desk: drafts and published essays, only for the writer */
+.desk main{max-width:60rem;padding:clamp(1.5rem,7svh,4rem) var(--pad) 5rem}
+.desk main>header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.desk h1{font-size:clamp(2.2rem,3.9vw,4rem);line-height:1.1}
+.desk section{margin:2.8rem 0}
+.desk h2{font-size:1.6rem;line-height:1.2;margin-bottom:.6rem}
+.desk ul{list-style:none;padding:0}
+.desk li{display:grid;grid-template-columns:1fr auto auto auto;align-items:baseline;gap:.2rem 1.5rem;padding:.4rem 0}
+.desk li>a:first-child{text-decoration:none}.desk li>a:first-child:hover{color:var(--edge)}
+.desk time,.desk .small{font-size:.95rem}
+.delete-modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:1.5rem}
+.delete-modal[hidden]{display:none}
+.delete-modal-backdrop{position:absolute;inset:0;background:var(--ink);opacity:.6}
+.delete-modal-card{position:relative;width:min(100%,26rem);padding:1.8rem;background:var(--paper)}
+.delete-modal-message{margin:.7rem 0 1.4rem}
+.delete-modal-message strong{font-weight:600}
+.delete-modal-actions{display:flex;gap:1rem;justify-content:flex-end}
+.delete-modal-cancel{background:none;color:inherit}
+.modal-open{overflow:hidden}
+@media (max-width:640px){.desk li{grid-template-columns:1fr auto auto;padding:.8rem 0}.desk li>a:first-child{grid-column:1/-1}}

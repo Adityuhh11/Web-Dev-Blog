@@ -1,44 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('partials/head.partials.ejs') %>
-<link rel="stylesheet" href="../styles/post.css">
-<body>
-    
-    <section class="Title">
-        <h1 class="title-text"><%= blog.title %></h1>
-        <div class="info">
-            <div><p><%= blog.date %></p></div>
-            <div><p><%= blog.owner.username  %></p></div>
-        </div>
-    </section>
-    
-    <section class="description">
-        <p><%= blog.description %></p>
-    </section>
-
-    <!-- Load Quill CSS to maintain formatted styling like blockquotes, indents etc. -->
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <section class="content ql-snow">
-        <div class="ql-editor" style="padding: 0;">
-            <%- blog.content %>
-        </div>
-    </section>
-    
-    <!-- Newsletter Subscription Section -->
-    <div style="max-width: 750px; margin: 4rem auto; padding: 2.5rem 3rem; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; text-align: center;">
-        <h2 style="color: white; font-family: 'IBM Plex Mono', monospace; font-size: 1.6rem; margin-bottom: 0.5rem;">Subscribe for more posts like this</h2>
-        <p style="color: #888; font-family: 'Inter', sans-serif; font-size: 1rem; margin-bottom: 2rem;">Get notified directly in your inbox whenever a new blog is posted.</p>
-        
-        <form id="newsletter-form" style="display: flex; gap: 1rem; justify-content: center; max-width: 500px; margin: 0 auto; flex-wrap: wrap;">
-            <input type="email" id="subscriber-email" placeholder="Enter your email address" required style="flex: 1; min-width: 250px; padding: 1rem 1.5rem; border-radius: 8px; border: 1px solid #333; background: #111; color: white; font-family: 'Inter', sans-serif; font-size: 1rem; outline: none;">
-            <button type="submit" style="padding: 1rem 2rem; border-radius: 8px; border: none; background: white; color: #040303; font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 1rem; cursor: pointer;">Subscribe</button>
-        </form>
-        <p id="newsletter-message" style="margin-top: 1rem; font-family: 'Inter', sans-serif; font-size: 0.9rem; min-height: 20px;"></p>
-    </div>
-    
-    <!-- Bottom Navigation -->
-        <%- include('partials/navigation.partial.ejs') %>
-    
-    
+<%
+    const print = blog.print, minutes = Math.max(1, Math.round(blog.content.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 220));
+    const colours = print && [print.ink, print.paper, print.edge].every(c => /^#[0-9a-f]{6}$/i.test(c)) ? `--ink:${print.ink};--paper:${print.paper};--edge:${print.edge}` : '';
+%>
+<%- include('partials/site-head.partial.ejs', { title: blog.title, description: blog.description, path: blog.href, card: print && print.card }) %>
+<body class="essay<%= print ? '' : ' plain' %>" style="<%= colours %>">
+    <%- include('partials/site-header.partial.ejs') %>
+    <main>
+        <article>
+            <header class="opening">
+                <% if (locals.isLoggedIn) { %><a class="edit" href="/update/<%= blog._id %>">Edit</a><% } %><% if (print) { %><canvas id="print" data-aside aria-hidden="true"></canvas><% } %>
+                <div>
+                    <h1><%= blog.title %></h1>
+                    <p class="when"><time datetime="<%= blog.date.toISOString() %>"><%= blog.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) %></time>, <%= minutes %> min</p>
+                </div>
+            </header>
+            <div class="text"><%- blog.content %></div>
+            <% if (print && print.credit) { %><p class="credit"><%= print.credit %></p><% } %>
+        </article>
+        <%- include('partials/subscribe.partial.ejs') %>
+    </main>
+    <% if (print) { %>
+    <script type="application/json" id="print-data"><%- JSON.stringify(print).replace(/</g, '\\u003c') %></script>
+    <script type="module">
+        import { show } from '/js/print.js';
+        show(JSON.parse(document.getElementById('print-data').textContent));
+    </script>
+    <% } %>
 </body>
 </html>

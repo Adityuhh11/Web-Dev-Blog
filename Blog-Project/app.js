@@ -19,8 +19,8 @@ app.use(cors({
 }))
 app.use(cookieParser());
 app.use(attachCsrfToken);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 app.set('views', path.join(__dirname, 'views'));
 app.set("view engine", "ejs");
 app.use(express.static(path.join(__dirname, 'public')));
@@ -40,6 +40,18 @@ import subscriberRouter from "./src/routes/subscriber.routes.js"
 app.use("/", subscriberRouter);
 
 app.use(handleCsrfError);
+
+app.use((req, res) => res.status(404).render("404"));
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const code = res.statusCode >= 400 ? res.statusCode : err.name === "CastError" ? 404 : err.status || 500;
+    const message = code < 500 ? err.message : "Something broke on this side. Please try again in a minute.";
+    if (code >= 500) console.error(err);
+    res.status(code);
+    if (req.headers["x-master-key"] || req.is("image/*") || req.is("json")) return res.json({ success: false, message });
+    if (code === 404) return res.render("404");
+    res.render("404", { title: code < 500 ? "That did not work." : "Something broke.", message });
+});
 
 export default app;
 

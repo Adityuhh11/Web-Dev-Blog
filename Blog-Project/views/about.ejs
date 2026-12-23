@@ -1,24 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('partials/head.partials.ejs') %>
-<link rel="stylesheet" href="../styles/about.css">
-<body>
-    <section class="About">
-        <div class="about-title">
-            <h1><%= page.title %></h1>
-            <% if (isLoggedIn) { %>
-                <a href="/edit-about" class="edit-page-btn">Edit Page</a>
-            <% } %>
-        </div>
-        <div class="about-content">
-            <%- page.content %>
-        </div>
-    </section>
-    
-    <!-- Bottom Navigation -->
-    <%- include('partials/navigation.partial.ejs') %>
-
-
-    
+<%- include('partials/site-head.partial.ejs', { title: page.title, description: 'About Aditya Sai Prem and this blog.' }) %>
+<body class="essay plain">
+    <%- include('partials/site-header.partial.ejs') %>
+    <main>
+        <header class="opening"><div><h1><%= page.title %></h1></div><% if (locals.isLoggedIn) { %><a class="edit" href="/edit-about">Edit</a><% } %></header>
+        <div class="text"><%- page.content %></div>
+        <section class="contact" id="contact">
+            <h2>Write to me</h2>
+            <p><a href="mailto:saipremaditya@gmail.com">saipremaditya@gmail.com</a></p>
+            <p><a href="https://github.com/Adityuhh11">GitHub</a> <a href="https://www.linkedin.com/in/adityasaiprem/">LinkedIn</a> <a href="https://portfolio-website-liart-nu-45.vercel.app/">Portfolio</a></p>
+        </section>
+        <%- include('partials/subscribe.partial.ejs') %>
+    </main>
 </body>
 </html>

@@ -1,32 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="stylesheet" href="/styles/login.css">
-</head>
-<body>
-    <section class="login-container">
-        <% if(typeof error !== 'undefined'){ %>
-        <p class="error-message"><%= error %></p>
-        <% } %>
-        <h1>Login</h1>
-       <form action="/login" method="POST" class="login">
+<%- include('partials/site-head.partial.ejs', { title: 'Log in', description: '' }) %>
+<body class="essay plain">
+    <%- include('partials/site-header.partial.ejs', { elsewhere: true }) %>
+    <main>
+        <header class="opening"><div><h1>Log in</h1></div></header>
+        <form class="fields" action="/login" method="POST">
             <%- include('partials/csrf-field.partial.ejs') %>
-            <div>
-                <label for=""></label>
-                <input type="text" name="username" placeholder="username" required>
-            </div>
-            <div>
-                <label for=""></label>
-                <input type="password" name="password" placeholder="password" required>
-            </div>
-             <div>
-                <button type="submit">Login</button>
-            </div>   
+            <% if (locals.error) { %><p role="alert"><%= error %></p><% } %>
+            <label>Username <input type="text" name="username" autocomplete="username" autocapitalize="none" required></label>
+            <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+            <button type="submit">Log in</button>
         </form>
-            
-    </section>
+    </main>
 </body>
 </html>

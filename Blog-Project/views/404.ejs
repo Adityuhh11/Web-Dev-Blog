@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('partials/site-head.partial.ejs', { title: locals.title || 'Not here', description: '' }) %>
+<body class="essay plain">
+    <%- include('partials/site-header.partial.ejs', { elsewhere: true }) %>
+    <main>
+        <header class="opening"><div><h1><%= locals.title || 'There is nothing at this address.' %></h1></div></header>
+        <div class="text">
+            <p><%= locals.message || 'It may have moved, or it never existed.' %></p>
+            <p><a href="/">All essays</a></p>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,98 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('partials/head.partials.ejs') %>
-<link rel="stylesheet" href="../styles/home.css">
-<body>
-    
-    <section class="Title">
-        <h1 class="title-text">BLOGS<span class="dot">.</span></h1>
-        <div class="sub-title">
-            <p>by Aditya Sai Prem</p>
-        </div>
-    </section>
-    <div class="scroll-arrow-container">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-chevron-double-down" viewBox="0 0 16 16">
-        <path fill-rule="evenodd" d="M1.646 6.646a.5.5 0 0 1 .708 0L8 12.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
-        <path fill-rule="evenodd" d="M1.646 2.646a.5.5 0 0 1 .708 0L8 8.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708"/>
-        </svg>
-    </div>
-
-
-    <!-- Recent Blogs Section -->
-    <section class="recent-blogs">
-        <div class="recent-title">
-            <p>Recent blogs</p>
-            
-            <!-- Newsletter Subscription Section -->
-            <div class="newsletter-sidebar">
-                <h2>Subscribe to our newsletter</h2>
-                <p class="newsletter-sub">Get notified whenever a new blog is posted.</p>
-                
-                <form id="newsletter-form" class="newsletter-sidebar-form">
-                    <input type="email" id="subscriber-email" placeholder="Enter your email address" required>
-                    <button type="submit">Subscribe</button>
-                </form>
-                <p id="newsletter-message" class="newsletter-message"></p>
-            </div>
-        </div>
-        <div class="recent-blog-container" id="recent-blogs-list">
+<%- include('partials/site-head.partial.ejs', { title: 'Blog by Adi', description: 'Essays by Aditya Sai Prem.', path: '/' }) %>
+<body class="home">
+    <%- include('partials/site-header.partial.ejs') %>
+    <div class="plate"><canvas id="print" aria-hidden="true"></canvas><h1>Blog<br>by Adi</h1></div>
+    <main>
+        <ol class="essays">
             <% blogs.forEach(blog => { %>
-                <div class="recent-blog" onclick="window.location.href='/post/<%= blog._id %>'">
-                    <div class="recent-blog-title">
-                        <h2><%= blog.title %></h2>
-                    </div>
-                    <div class="recent-blog-content">
-                        <p><%= blog.description %></p>
-                    </div>
-                </div>
+            <li><a href="<%= blog.href %>"<% if (blog.print) { %> data-print="<%= JSON.stringify(blog.print) %>"<% } %>>
+                <span><%= blog.title %></span>
+                <time datetime="<%= blog.date.toISOString() %>"><%= blog.date.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) %></time>
+            </a></li>
             <% }) %>
-
-            <% if (blogs.length === 0) { %>
-                <div class="no-blogs-message">
-                    <p>No recent blogs to show. Check back later!</p>
-                    <div class="view-all-button">
-                        <a href="archive">View All</a>
-                    </div>
-                </div>
-            <% } %>
-        </div>
-    </section>
-
-        
-    <script>
-        document.getElementById('newsletter-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('subscriber-email').value;
-            const messageEl = document.getElementById('newsletter-message');
-            
-            try {
-                const response = await fetch('/subscribe', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'x-csrf-token': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({ email })
-                });
-                
-                const data = await response.json();
-                
-                if (response.ok) {
-                    messageEl.textContent = "Successfully subscribed! Check your inbox for updates.";
-                    messageEl.className = "newsletter-message success";
-                    document.getElementById('subscriber-email').value = ""; // clear input
-                } else {
-                    messageEl.textContent = data.message || "Failed to subscribe. Please try again.";
-                    messageEl.className = "newsletter-message error";
-                }
-            } catch (error) {
-                messageEl.textContent = "An error occurred. Please try again.";
-                messageEl.className = "newsletter-message error";
-            }
-        });
-    </script>    <!-- Bottom Navigation -->
-    <%- include('partials/navigation.partial.ejs') %>
-    
+        </ol>
+        <% if (!blogs.length) { %><p>Nothing published yet.</p><% } %>
+        <%- include('partials/subscribe.partial.ejs') %>
+        <p class="credit">Print after Utagawa Kuniyoshi, Miyamoto Musashi and the Whale, about 1848.</p>
+    </main>
+    <script type="module">
+        import { show, preload, onPlace, isDark } from '/js/print.js';
+        // Utagawa Kuniyoshi, Miyamoto Musashi and the whale, about 1848. Only the sea moves.
+        const home = { src: '/prints/whale.webp', ink: '#0d0c12', paper: '#f6f1e4', edge: '#1f3fd0', focus: [.62, .2], grey: .55, living: true };
+        const name = document.querySelector('h1'), links = [...document.querySelectorAll('[data-print]')];
+        const wear = p => {
+            for (const k of ['ink', 'paper', 'edge']) document.body.style.setProperty('--' + k, p[k]);
+            document.body.style.colorScheme = isDark(p) ? 'dark' : 'light';
+            document.body.classList.toggle('away', p !== home);
+        };
+        // the name stands in the sky by the tail, where the artist signed, wherever this screen puts it
+        onPlace((p, c) => { if (p === home) for (const [k, v] of [['x', c.x + c.w * .648], ['y', c.y + c.h * .035], ['w', c.w * .15]]) name.style.setProperty('--' + k, v + 'px'); });
+        let timer;
+        const turn = (p, wait) => { clearTimeout(timer); timer = setTimeout(() => { wear(p); show(p); }, wait); };
+        for (const a of links) {
+            const p = JSON.parse(a.dataset.print);
+            for (const e of ['pointerenter', 'focus']) a.addEventListener(e, ev => { if (ev.pointerType !== 'touch') turn(p, 90); });
+            for (const e of ['pointerleave', 'blur']) a.addEventListener(e, () => turn(home, 260));
+            a.print = p;
+        }
+        await show(home);
+        links.forEach(a => preload(a.print));
+    </script>
 </body>
 </html>

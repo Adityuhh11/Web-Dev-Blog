@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<% const live = blog && blog.status !== 'draft', print = blog && blog.print; %>
+<%- include('partials/site-head.partial.ejs', { title: blog ? 'Edit ' + blog.title : 'Write', description: '' }) %>
+<body class="essay writing<%= print ? '' : ' plain' %>">
+    <form id="editor" action="<%= blog ? '/update/' + blog._id : '/createblog' %>" method="POST">
+        <%- include('partials/csrf-field.partial.ejs') %>
+        <input type="hidden" name="status" value="<%= live ? 'published' : 'draft' %>">
+        <input type="hidden" name="content">
+        <input type="hidden" name="print" value="<%= print ? JSON.stringify(print) : '' %>">
+        <header class="top">
+            <a href="/drafts">Desk</a>
+            <p id="note" role="status"></p>
+            <div>
+                <button type="submit" class="quiet" value="draft"><%= live ? 'Unpublish' : 'Save draft' %></button>
+                <button type="submit" value="published"><%= live ? 'Save' : 'Publish' %></button>
+            </div>
+        </header>
+        <main>
+            <header class="opening">
+                <canvas id="print" data-aside aria-hidden="true"></canvas>
+                <div>
+                    <textarea class="title" name="title" rows="1" placeholder="Title" aria-label="Title"><%= blog ? blog.title : '' %></textarea>
+                    <textarea class="about" name="description" rows="2" placeholder="What is it about? One or two sentences, for emails and shared links." aria-label="Description"><%= blog ? blog.description : '' %></textarea>
+                </div>
+            </header>
+            <div class="bench">
+                <div class="text"><div id="content"><%- blog ? blog.content : '' %></div></div>
+                <aside>
+                    <h2>Print</h2>
+                    <label class="button">Choose a picture <input class="hidden" type="file" id="file" accept="image/*"></label>
+                    <div id="controls" hidden>
+                        <div class="sets" role="group" aria-label="Colour sets"></div>
+                        <div class="three">
+                            <label>Ink <input type="color" data-print="ink"></label>
+                            <label>Paper <input type="color" data-print="paper"></label>
+                            <label>Rim <input type="color" data-print="edge"></label>
+                        </div>
+                        <p id="contrast" role="status"></p>
+                        <label>Light <input type="range" id="light" min="0" max="1" step=".01"></label>
+                        <label>Contrast <input type="range" id="strength" min="0" max="1" step=".01"></label>
+                        <label>Grain <input type="range" data-print="grey" min="0" max="1" step=".01"></label>
+                        <label>Across <input type="range" id="fx" min="0" max="1" step=".01"></label>
+                        <label>Up and down <input type="range" id="fy" min="0" max="1" step=".01"></label>
+                        <label>Credit <input type="text" data-print="credit" maxlength="300" placeholder="Print after..."></label>
+                        <button type="button" class="small" id="remove">Remove the print</button>
+                    </div>
+                    <label>Link <input type="text" name="slug" value="<%= blog && blog.slug || '' %>" placeholder="made from the title" spellcheck="false" autocapitalize="none"></label>
+                </aside>
+            </div>
+        </main>
+    </form>
+    <%- include('partials/quill.partial.ejs') %>
+</body>
+</html>

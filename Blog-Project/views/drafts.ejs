@@ -1,61 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('partials/head.partials.ejs') %>
-<link rel="stylesheet" href="/styles/drafts.css">
-<link rel="stylesheet" href="/styles/delete-modal.css">
-
-<body>
-    <section class="drafts-page-title">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
-            <h1>Drafts</h1>
-            <a href="/create" class="create-btn" title="Create a new blog">+</a>
-        </div>
-        <p>Posts you've saved to finish later</p>
-    </section>
-
-    <section class="drafts-block">
-        <% drafts.forEach(draft => { %>
-            <div class="draft-card">
-                <div class="header">
-                    <div class="draft-title">
-                        <h2><%= draft.title %></h2>
-                    </div>
-                    <div class="draft-date">
-                        <p><%= draft.updatedAt ? new Date(draft.updatedAt).toLocaleDateString() : '' %></p>
-                    </div>
-                </div>
-                <div class="bottom-section">
-                    <div class="draft-content">
-                        <p><%= draft.description || 'No description yet' %></p>
-                    </div>
-                    <div class="buttons">
-                        <div class="delete-container">
-                            <form action="/delete/<%= draft._id %>" method="POST" class="delete-form">
-                                <%- include('partials/csrf-field.partial.ejs') %>
-                                <button type="button" class="delete-trigger" data-blog-title="<%= draft.title %>" data-fallback="this draft">delete</button>
-                            </form>
-                        </div>
-                        <div class="update-container">
-                            <form action="/update/<%= draft._id %>" method="GET">
-                                <button type="submit">edit</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<%- include('partials/site-head.partial.ejs', { title: 'Desk', description: '' }) %>
+<body class="desk">
+    <%- include('partials/site-header.partial.ejs', { elsewhere: true }) %>
+    <main>
+        <header>
+            <h1>Desk</h1>
+            <a class="button" href="/create">Write something</a>
+        </header>
+        <% [['Drafts', drafts, 'No drafts. Start one whenever a thought shows up.'], ['Published', live, 'Nothing published yet.']].forEach(([name, list, empty]) => { %>
+        <section>
+            <h2><%= name %></h2>
+            <% if (!list.length) { %><p><%= empty %></p><% } %>
+            <ul>
+                <% list.forEach(blog => { %>
+                <li>
+                    <a href="<%= blog.status === 'draft' ? '/update/' + blog._id : blog.href %>"><%= blog.title %></a>
+                    <time><%= (blog.status === 'draft' ? blog.updatedAt : blog.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) %></time>
+                    <a class="small" href="/update/<%= blog._id %>" aria-label="Edit <%= blog.title %>">Edit</a>
+                    <form action="/delete/<%= blog._id %>" method="POST" class="delete-form">
+                        <%- include('partials/csrf-field.partial.ejs') %>
+                        <button type="button" class="small delete-trigger" data-blog-title="<%= blog.title %>" data-fallback="this essay" aria-label="Delete <%= blog.title %>">Delete</button>
+                    </form>
+                </li>
+                <% }) %>
+            </ul>
+        </section>
         <% }) %>
-        <% if (drafts.length === 0) { %>
-            <div class="no-drafts-message">
-                <p>No drafts yet. Start writing and save when you're ready.</p>
-                <a href="/create" class="create-link">Create a blog</a>
-            </div>
-        <% } %>
-    </section>
-
+        <form action="/logout" method="POST">
+            <%- include('partials/csrf-field.partial.ejs') %>
+            <button type="submit" class="small">Log out</button>
+        </form>
+    </main>
     <%- include('partials/delete-modal.partial.ejs') %>
-
-    <%- include('partials/navigation.partial.ejs') %>
-
     <script src="/js/delete-confirmation.js"></script>
 </body>
 </html>

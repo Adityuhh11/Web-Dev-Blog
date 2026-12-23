@@ -1,0 +1,8 @@
+<header class="top">
+    <a class="name" href="/">Blog by Adi</a>
+    <nav aria-label="Main">
+        <% if (locals.isLoggedIn) { %><a href="/drafts">Desk</a><% } %>
+        <a href="/about">About</a>
+        <a href="<%= locals.elsewhere ? '/' : '' %>#subscribe">Subscribe</a>
+    </nav>
+</header>
