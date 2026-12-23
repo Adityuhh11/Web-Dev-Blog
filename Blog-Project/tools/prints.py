@@ -15,6 +15,8 @@ PRINTS = {
     "goya":    ("Francisco José de Goya y Lucientes - The sleep of reason produces monsters (No. 43), from Los Caprichos - Google Art Project.jpg", (.03, .22, .98, .97), (.40, .86)),
     "neurons": ("Neurons (Purkinje cells).jpg", (0, .25, 1, .85), (.22, .72)),
     "narcissus": ("Narcissus-Caravaggio (1594-96) edited.jpg", (0, .06, 1, .94), (.05, .50)),
+    "chess":   ("Taby kyrka Death playing chess.jpg", (0, .2, 1, .8), (.20, .67)),
+    "squid":   ("20000 squid Nautilus viewbay.jpg", (.02, .015, .98, .985), (.12, .85)),
     "cheetah": ("Cheetah in the shade DVIDS147321.jpg", (0, .1, 1, .95), (.22, .72)),
 }
 
@@ -53,6 +55,16 @@ def build(name, folder):
     if crop:
         w, h = img.size
         img = img.crop((int(crop[0] * w), int(crop[1] * h), int(crop[2] * w), int(crop[3] * h)))
+    if name == "chess":                            # the church's ornament on both sides fades into the plaster
+        x = np.linspace(0, 1, img.width)
+        keep = np.clip((x - .20) / .06, 0, 1) * np.clip((.80 - x) / .05, 0, 1)
+        img = Image.fromarray((255 - (255 - np.asarray(img, np.float32)) * keep[None, :, None]).astype("uint8"))
+    if name == "squid":                            # empty water on the left, so Nemo and the whole squid fit beside a title
+        shade = np.clip(np.linspace(0, 1, img.width) / .3, 0, 1)[None, :, None]
+        img = Image.fromarray((np.asarray(img, np.float32) * shade).astype("uint8"))
+        wide = Image.new("RGB", (int(img.width * 1.42), img.height))
+        wide.paste(img, (wide.width - img.width, 0))
+        img = wide
     img.thumbnail((1400, 1400))
     Image.fromarray((levels(img, *tones) * 255).astype("uint8")).save(OUT / f"{name}.webp", quality=68)
 
